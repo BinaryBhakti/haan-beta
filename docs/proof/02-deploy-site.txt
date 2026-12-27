@@ -1,0 +1,26 @@
+$ aws amplifygen3 deploy -e preview      # 28 Dec 2026, Mumbai (ap-south-1), site only, account ID removed
+Deploying to App "haan-beta"
+→ App "haan-beta" not found in account <account>; creating it...
+→ Creating IAM roles for "haan-beta"...
+Waiting for IAM role to become available...
+→ Uploading files
+✓ Files uploaded in 0.6s
+IAM role still propagating; retrying in 2s (attempt 2/6)
+IAM role still propagating; retrying in 3s (attempt 3/6)
+
+DeploymentID 7cc19rx2t0 created in Environment preview!
+  Visit:    URL Pending
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/haan-beta/deployments/preview/7cc19rx2t0
+The deployment URL will be shown once the deployment completes.
+  → Queued...
+  → In progress...
+  ✓ Built in 9.5s
+  ✓ Deployed in 1.6s
+  ✓ Deployment succeeded! (13s)
+
+DeploymentID 7cc19rx2t0 created in Environment preview!
+  Visit:    https://preview-gwb7--haan-beta.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/haan-beta/deployments/preview/7cc19rx2t0
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ https://preview-gwb7--haan-beta.amplify.app answers 200 after 1s
+
