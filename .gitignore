@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+.secrets/
+amplify.local.json
+.amplify/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+
+/amplify.local.json
+
+# Test videos stay on this Mac
+recordings/
