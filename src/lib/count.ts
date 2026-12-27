@@ -2,10 +2,10 @@
 export type Point = [x: number, y: number, visible: number]
 /** One moment: milliseconds since recording began, and 33 MediaPipe points in units of image height. */
 export type Frame = { t: number; p: Point[] | null }
-export type Reason = 'half' | 'hands'
-export type Attempt = { t: number; height: number; counted: boolean; reason?: Reason }
+export type Attempt = { t: number; height: number; counted: boolean }
 export type Calibration = { sit: number; stand: number; torso: number }
-export type Tally = { stands: number; attempts: Attempt[]; seen: number; longestGap: number; ok: boolean }
+/** `armsDown`: hands were not on the chest for most rises, so comparing with published scores is only approximate. */
+export type Tally = { stands: number; armsDown: boolean; sitting: boolean; attempts: Attempt[]; seen: number; longestGap: number; ok: boolean }
 
 const L = { shoulder: 11, elbow: 13, wrist: 15, hip: 23 }, R = { shoulder: 12, elbow: 14, wrist: 16, hip: 24 }
 const VISIBLE = 0.5
@@ -40,15 +40,12 @@ const DOWN = 0.25, UP = 0.8, TRY = 0.4
 export function count(frames: Frame[], c: Calibration, start: number, end: number): Tally {
   const attempts: Attempt[] = []
   const recent: number[] = []
-  let peak = 0, peakAt = 0, low = true, handsLow = 0, rising = 0, seen = 0, total = 0, lastSeen = start, longestGap = 0
+  let peak = 0, peakAt = 0, low = true, satOnce = false, handsLow = 0, rising = 0, seen = 0, total = 0, lastSeen = start, longestGap = 0
   const close = (t: number, over: boolean) => {
     if (peak >= TRY) {
-      const full = peak >= UP || (over && peak > 0.5)
-      const hands = rising >= 3 && handsLow / rising > 0.6
-      const reason: Reason | undefined = !full ? 'half' : hands ? 'hands' : undefined
-      attempts.push({ t: peakAt || t, height: Math.round(peak * 100) / 100, counted: !reason, reason })
+      attempts.push({ t: peakAt || t, height: Math.round(peak * 100) / 100, counted: peak >= UP || (over && peak > 0.5) })
     }
-    peak = 0; peakAt = 0; handsLow = 0; rising = 0; low = true
+    peak = 0; peakAt = 0; low = true
   }
   for (const f of frames) {
     if (f.t < start || f.t > end) continue
@@ -56,20 +53,20 @@ export function count(frames: Frame[], c: Calibration, start: number, end: numbe
     const b = body(f)
     if (!b) continue
     const now = (rise(b) - c.sit) / (c.stand - c.sit), size = torsoOf(b) / c.torso
-    if (now > 1.4 || now < -0.6 || size < 0.5 || size > 1.6) continue // not a pose this person can be in
+    if (now > 1.4 || now < -1.5 || size < 0.5 || size > 1.6) continue // not a pose this person can be in
     seen++; longestGap = Math.max(longestGap, f.t - lastSeen); lastSeen = f.t
     recent.push(now); if (recent.length > 3) recent.shift()
     const h = median(recent) // one bad frame must not make or break a stand
-    if (h < DOWN) { if (!low) close(f.t, false); continue }
+    if (h < DOWN) { satOnce = true; if (!low) close(f.t, false); continue }
+    if (!satOnce) continue // already standing at the start is not a stand
     low = false
     if (h > peak) {
       peak = h; peakAt = f.t
-      // Pushing off happens early in the rise: a wrist near hip level instead of on the chest.
       if (h < 0.7 && b.wrist !== null) { rising++; if (b.wrist > b.hip[1] - 0.3 * c.torso) handsLow++ }
     }
   }
   if (!low) close(end, true)
   longestGap = Math.max(longestGap, end - lastSeen)
   const share = total ? seen / total : 0
-  return { stands: attempts.filter(a => a.counted).length, attempts, seen: share, longestGap, ok: share >= 0.85 && longestGap <= 1000 }
+  return { stands: attempts.filter(a => a.counted).length, armsDown: rising > 0 && handsLow / rising > 0.6, sitting: satOnce && low, attempts, seen: share, longestGap, ok: share >= 0.85 && longestGap <= 1000 }
 }

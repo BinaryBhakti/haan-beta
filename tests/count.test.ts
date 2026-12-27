@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { calibrate, count, type Frame, type Point } from '../src/lib/count.ts'
 
 /** A pretend person. `height` 0 is sitting, 1 is standing; `hands` puts the wrists on the knees. */
@@ -23,11 +24,12 @@ test('counts full stands at slow and fast pace, and at low frame rates', () => {
   for (const [every, n] of [[3000, 10], [2000, 15], [1000, 30]]) for (const fps of [12, 25, 60])
     assert.equal(count(run(t => frame(t, wave(t, every)), 30_000, fps), c, 0, 30_000).stands, n, `${every} ms at ${fps} fps`)
 })
-test('half-stands and pushing with the hands are not counted, and say why', () => {
+test('half-stands are not counted; arms down is noted but still counted', () => {
   const half = count(run(t => frame(t, wave(t, 3000) * 0.6)), c, 0, 30_000)
-  assert.equal(half.stands, 0); assert.ok(half.attempts.length === 10 && half.attempts.every(a => a.reason === 'half'))
+  assert.equal(half.stands, 0); assert.ok(half.attempts.length === 10 && half.attempts.every(a => !a.counted))
   const hands = count(run(t => frame(t, wave(t, 3000), true)), c, 0, 30_000)
-  assert.equal(hands.stands, 0); assert.ok(hands.attempts.every(a => a.reason === 'hands'))
+  assert.equal(hands.stands, 10); assert.equal(hands.armsDown, true)
+  assert.equal(count(run(t => frame(t, wave(t, 3000))), c, 0, 30_000).armsDown, false)
 })
 test('past halfway when time runs out counts; below halfway does not', () => {
   const at = (h: number) => count(run(t => frame(t, t < 29_000 ? 0 : ((t - 29_000) / 1000) * h)), c, 0, 30_000).stands
@@ -42,4 +44,18 @@ test('impossible poses are ignored instead of making or hiding a stand', () => {
   const half = run(t => frame(t, wave(t, 3000) * 0.6)).map((f, i) => (i % 25 === 0 ? upsideDown(f) : f))
   const r = count(half, c, 0, 30_000)
   assert.equal(r.stands, 0); assert.equal(r.attempts.length, 10)
+})
+test('starting on your feet is not a stand', () => {
+  assert.equal(count(run(t => frame(t, 1)), c, 0, 30_000).stands, 0)
+})
+// Real person, front view. The true counts were read from the hip-height traces, separately from the counter.
+test('real recordings', () => {
+  for (const { name, truth, calibration, from, to, frames } of JSON.parse(readFileSync('tests/fixtures/real.json', 'utf8'))) {
+    const full: Frame[] = frames.map(([t, ...v]: number[]) => {
+      const p: Point[] = Array.from({ length: 33 }, () => [0, 0, 0])
+      ;[11, 12, 15, 16, 23, 24].forEach((j, i) => { p[j] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]] })
+      return { t, p: v.length ? p : null }
+    })
+    assert.equal(count(full, calibration, from, to).stands, truth, name)
+  }
 })
