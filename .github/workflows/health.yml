@@ -1,0 +1,20 @@
+name: Daily health check
+# The free Amplify backend pauses after 7 unused days, and visitors cannot wake it.
+on:
+  schedule: [{ cron: '17 3 * * *' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  health:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      BACKEND_URL: ${{ vars.BACKEND_URL }}
+      BACKEND_KEY: ${{ vars.BACKEND_KEY }} # the publishable key, which every visitor's browser has
+    steps:
+      - run: |
+          curl -fsS --retry 5 --retry-all-errors --max-time 30 "$SITE_URL" | grep -q 'Haan Beta'
+      - run: |
+          test "$(curl -fsS --retry 5 --retry-all-errors --max-time 30 -X POST -H "apikey: $BACKEND_KEY" -H 'content-type: application/json' -d '{}' "$BACKEND_URL/rest/rpc/health")" = true

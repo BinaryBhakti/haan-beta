@@ -11,5 +11,8 @@ playwright-report/
 
 /amplify.local.json
 
+# Downloaded by scripts/model.mjs
+public/pose/*.task
+
 # Test videos stay on this Mac
 recordings/

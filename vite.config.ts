@@ -1,18 +1,23 @@
-import { mkdirSync, createWriteStream } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const backend = process.env.AMPLIFY_BACKEND_URL ?? ''
+const local = existsSync('amplify.local.json') ? JSON.parse(readFileSync('amplify.local.json', 'utf8')).local?.endpoint : undefined
+
+// Amplify has no headers setting for static sites, so the policy goes in the page. Built pages only: the dev server needs inline scripts.
+const csp = ["default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self'", "font-src 'self' data:", "img-src 'self' data:", "media-src 'self' data: blob:",
+  `connect-src 'self' ${backend && new URL(backend).origin}`, "worker-src 'self'", "base-uri 'none'", "form-action 'none'"].join('; ')
+
 export default defineConfig({
   plugins: [react(), {
-    name: 'save-recordings', apply: 'serve', // development only: bench.html stores test runs in ./recordings
-    configureServer(server) {
-      server.middlewares.use('/save/', (req, res) => {
-        const name = (req.url ?? '').replace(/^\//, '')
-        if (req.method !== 'POST' || req.headers['sec-fetch-site'] !== 'same-origin' || !/^[a-z0-9-]+\.(json|webm|mp4)$/.test(name)) { res.statusCode = 400; res.end(); return }
-        mkdirSync('recordings', { recursive: true })
-        req.pipe(createWriteStream(`recordings/${name}`)).on('finish', () => res.end('ok')).on('error', () => { res.statusCode = 500; res.end() })
-      })
-    },
+    name: 'csp', apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' }],
   }],
-  build: { target: 'es2020' },
+  build: { target: 'es2020' }, 
+  preview: { proxy: local ? { '/rest': local } : undefined }, // browser tests run the built app against the local backend
+  define: {
+    'import.meta.env.AMPLIFY_BACKEND_URL': JSON.stringify(backend),
+    'import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY': JSON.stringify(process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? ''),
+  },
 })
