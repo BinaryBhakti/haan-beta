@@ -66,3 +66,9 @@ test('tables are never reachable', async () => {
   for (const headers of [{ apikey: key }, { apikey: key, 'accept-profile': 'private' }]) for (const t of ['plans', 'sessions'])
     assert.ok(!(await fetch(`${url}/rest/${t}?select=*`, { headers: headers as Record<string, string> })).ok)
 })
+test('the daily limit counts what arrives, whatever date the phone claims', async () => {
+  const { family, parent } = await make(), send = (i: number) => api.saveSession(parent, crypto.randomUUID(), now(-60 * 24 * (1 + (i % 12))), result, null)
+  for (let i = 0; i < 60; i += 20) await Promise.all(Array.from({ length: 20 }, (_, j) => send(i + j)))
+  await assert.rejects(send(1), /limit_reached/)
+  await api.deletePlan(family)
+})

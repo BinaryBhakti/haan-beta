@@ -117,7 +117,7 @@ test('a half-made plan survives closing the tab, and a saved one is remembered u
 test('calendar: a day opens its own results, and earlier months can be seen', async ({ page }) => {
   test.setTimeout(60_000); await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#/demo'); await page.getByRole('button', { name: 'Skip' }).click(); await page.getByRole('button', { name: /Watch it count/ }).click(); await page.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible(); await expect(page.locator('.log li')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible(); await expect(page.locator('.log li')).toHaveCount(1)
   const past = new Date(); past.setDate(past.getDate() - 2) // two sets that day in the sample: 7 and 3
   if (past.getMonth() !== new Date().getMonth()) await page.getByRole('button', { name: 'Earlier month' }).click()
   await page.locator('.calendar td button').filter({ hasText: new RegExp(`^${past.getDate()}1 of 2 finished`) }).click()

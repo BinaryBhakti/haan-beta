@@ -63,7 +63,7 @@ function When({ at, day }: { at: string; day?: boolean }) {
   const lang = useLang(); return <time dateTime={at}>{new Date(at).toLocaleString(locale(lang), { ...(day && { weekday: 'short', day: 'numeric', month: 'short' }), hour: 'numeric', minute: '2-digit' })}</time>
 }
 function Entry({ s, replay }: { s: Session; replay: (id: string) => Promise<number[][] | null> }) {
-  const t = useT(), b = s.body, [frames, setFrames] = useState<number[][] | null>(), [bad, setBad] = useState(false), h = b.heights ?? []
+  const t = useT(), b = s.body, [frames, setFrames] = useState<number[][] | null>(), [bad, setBad] = useState(false), h = Array.isArray(b.heights) ? b.heights : []
   const reach = h.length ? Math.round((h.reduce((a, x) => a + Math.min(x, 1.2), 0) / h.length) * 100) : 0
   return <li><p className="score" data-full={b.n >= b.target && (!b.chair || b.stop === 'done')}><b>{b.n}</b>{!b.chair && <> / {b.target}</>}</p><div><h3>{b.name}</h3><p className="small"><When at={s.at} />
     {b.stop === 'pain' && <b className="bad">{t(' · stopped, it hurt', ' · दर्द से रुके')}</b>}{b.chair ? (b.stop === 'done' ? t(' · stands in 30 seconds', ' · 30 सेकंड में इतनी बार उठे') : t(' · stopped before 30 seconds', ' · 30 सेकंड से पहले रुके')) : reach > 0 && t(` · moved ${reach}% as far as you showed`, ` · आपने जितना दिखाया उसका ${reach}% हिले`)}</p>
