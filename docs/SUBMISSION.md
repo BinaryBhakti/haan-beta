@@ -11,8 +11,8 @@ Deadline: **16 Jan 2027, 1:29 PM IST** (15 Jan, 11:59 PM PT). Target: 13 Jan. Ch
 | Free tier | Done, one look left | $0.00 charged by 28 Dec. Confirm in the Amplify console that the plan says Basic (free) |
 | Readable by the AI scoring system | Done | The page has a plain-text description for visitors without scripts |
 | Checked on a real phone | **You** | Teach two exercises, do each 10 times, compare the counts |
-| Public GitHub repo, README, OSI licence | **Needs your yes** | README and MIT licence ready. Publish from a clean repo, not by flipping the current one: the old commits can still be opened there by ID |
-| Secrets in the code history | Clean | Every version of every file searched, 28 Dec 2026. Search again just before publishing |
+| Public GitHub repo, README, OSI licence | Done | https://github.com/BinaryBhakti/haan-beta, MIT |
+| Secrets in the code history | Clean | Every version of every file searched just before publishing, 28 Dec 2026 |
 | Video under 3 minutes, competition spoken, tag first in description, no other brands or music | Picture done, **your voice** | `docs/VIDEO.md` |
 | Video on YouTube, Vimeo, Facebook or Youku, public | **You** | Text ready in `docs/VIDEO.md` |
 | Article on Builder Center, 500+ words, points a to g | Draft ready, **you publish** | `docs/ARTICLE.md` |
