@@ -1,0 +1,22 @@
+$ aws amplifygen3 deploy -e production   # 28 Dec 2026, Mumbai (ap-south-1), account ID removed
+Deploying to App "haan-beta"
+→ Uploading files
+✓ Files uploaded in 0.4s
+
+DeploymentID 4o3go2v5t8 created in Environment production!
+  Visit:    URL Pending
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/haan-beta/deployments/production/4o3go2v5t8
+The deployment URL will be shown once the deployment completes.
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 23s (2 applied)
+  ✓ Built in 4.3s
+  ✓ Deployed in 1.7s
+  ✓ Deployment succeeded! (31s)
+
+DeploymentID 4o3go2v5t8 created in Environment production!
+  Visit:    https://haan-beta.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/haan-beta/deployments/production/4o3go2v5t8
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ Backend READY on branch production: 2 migrations applied (newest <account>00_limits); /health answers 200 after 1s
+✓ https://haan-beta.amplify.app answers 200 after 3s
