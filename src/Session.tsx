@@ -2,40 +2,43 @@ import { useEffect, useRef, useState } from 'react'
 import type { Result } from './lib/api.ts'
 import { CameraTrouble, Stage, useCamera } from './lib/camera.tsx'
 import { Figure, thin } from './lib/figure.tsx'
+import { chairMove, SECONDS } from './lib/chair.ts'
 import { counter, hidden, still, type Frame } from './lib/move.ts'
 import { boneNames, today, type Item } from './lib/plan.ts'
 import { useLang, useT } from './lib/ui.tsx'
 import { bell, say, wakeSound } from './lib/voice.ts'
 
 export type Done = { result: Result; replay: number[][] }
-/** One exercise in front of the camera, or from a recording when `play` is given (the demo). */
-export function Session({ item, onDone, onClose, play }: { item: Item; onDone: (d: Done) => void; onClose: () => void; play?: Frame[] }) {
-  const t = useT(), lang = useLang(), [n, setN] = useState(0), [started, setStarted] = useState(false), [cue, setCue] = useState(''), [figure, setFigure] = useState<number[][]>([])
-  const c = useRef(counter(item.move)), all = useRef<Frame[]>([]), on = useRef(false), over = useRef(false), lastMove = useRef(0), nagged = useRef(-Infinity), tries = useRef(0)
+/** One exercise in front of the camera, or from a recording when `play` is given (the demo). `chair`: 30 seconds of standing up, however many. */
+export function Session({ item, onDone, onClose, play, chair = false }: { item: Item; chair?: boolean; onDone: (d: Done) => void; onClose: () => void; play?: Frame[] }) {
+  const t = useT(), lang = useLang(), [n, setN] = useState(0), [started, setStarted] = useState(false), [cue, setCue] = useState(''), [left, setLeft] = useState(SECONDS), [figure, setFigure] = useState<number[][]>([])
+  const move = useRef(item.move), c = useRef(counter(item.move)), all = useRef<Frame[]>([]), on = useRef(false), over = useRef(false), lastMove = useRef(0), nagged = useRef(-Infinity), tries = useRef(0)
   const tell = (text: string, voice = true) => { setCue(text); if (voice && !play) say(text, lang) }
   const lookAt = (f: Frame) => {
     if (over.current) return
     const all_ = all.current; all_.push(f)
-    const away = hidden(f.p, item.move), lost = away.length > 0
+    const away = hidden(f.p, move.current), lost = away.length > (chair && !on.current ? 1 : 0)
     if (!on.current) {
       // The count starts by itself once the person is in view and still, so nobody has to walk back to the phone.
-      if (play || (!lost && all_.length % 5 === 0 && still(all_, 1500))) { on.current = true; setStarted(true); lastMove.current = f.t; all.current = [f]; bell(true); tell(t('Start', 'शुरू करें')) }
+      const calm = !play && !lost && all_.length % 5 === 0 && still(all_, 1500), seat = chair && calm ? chairMove(all_) : null
+      if (play || (calm && (!chair || seat))) { if (seat) { move.current = seat; c.current = counter(seat) } on.current = true; setStarted(true); lastMove.current = f.t; all.current = [f]; bell(true); tell(t('Start', 'शुरू करें')) }
       else if (f.t - nagged.current > 7000 && f.t > 2500) {
         nagged.current = f.t
         tell(lost ? (f.p ? t(`I can’t see your ${boneNames[away[0]][0]}. Move back a little.`, `आपका ${boneNames[away[0]][1]} नहीं दिख रहा। थोड़ा पीछे जाएँ।`) : t('I can’t see you. Stand in front of the phone.', 'आप नहीं दिख रहे। फ़ोन के सामने आएँ।'))
-          : t('Get ready and stay still for a moment.', 'तैयार हों और एक पल रुकें।'))
+          : chair ? t('Sit on the chair, arms crossed on your chest, and stay still.', 'कुर्सी पर बैठें, हाथ छाती पर बाँधें और रुके रहें।') : t('Get ready and stay still for a moment.', 'तैयार हों और एक पल रुकें।'))
       }
       return
     }
     const before = c.current.n; c.current.push(f)
     const now = c.current.n, last = c.current.reps.at(-1)
+    if (chair) { const s = SECONDS - (f.t - all_[0].t) / 1000; setLeft(Math.max(0, Math.ceil(s))); if (s <= 0) { c.current.end(); finish('done'); return } }
     if (now > before) {
-      setN(now); lastMove.current = f.t; bell(now >= item.target)
-      if (now >= item.target) { finish('done'); return }
+      setN(now); lastMove.current = f.t; bell(!chair && now >= item.target)
+      if (!chair && now >= item.target) { finish('done'); return }
       tell(String(now))
     } else if (c.current.reps.length > tries.current && last?.why === 'small') { lastMove.current = f.t; tell(t('A little more', 'थोड़ा और')) }
     else if (lost && f.t - nagged.current > 6000) { nagged.current = f.t; tell(t('I can’t see you well. I won’t guess.', 'आप ठीक से नहीं दिख रहे। मैं अंदाज़ा नहीं लगाऊँगा।')) }
-    else if (f.t - lastMove.current > 25_000) { lastMove.current = f.t; tell(t('If you are finished, press Done.', 'अगर हो गया है तो "हो गया" दबाएँ।')) }
+    else if (!chair && f.t - lastMove.current > 25_000) { lastMove.current = f.t; tell(t('If you are finished, press Done.', 'अगर हो गया है तो "हो गया" दबाएँ।')) }
     tries.current = c.current.reps.length
   }
   const cam = useCamera(lookAt)
@@ -45,7 +48,7 @@ export function Session({ item, onDone, onClose, play }: { item: Item; onDone: (
     if (stop !== 'done') c.current.end()
     const k = c.current, first = all.current[0]?.t ?? 0
     onDone({
-      result: { name: item.name, n: Math.min(k.n, 200), target: item.target, day: today(), stop: stop === 'early' && k.n >= item.target ? 'done' : stop, heights: k.reps.filter(r => r.counted).slice(0, 60).map(r => +r.height.toFixed(2)), seen: +k.seen.toFixed(2) },
+      result: { name: item.name, n: Math.min(k.n, 200), target: item.target, day: today(), stop: !chair && stop === 'early' && k.n >= item.target ? 'done' : stop, heights: k.reps.filter(r => r.counted).slice(0, 60).map(r => +r.height.toFixed(2)), seen: +k.seen.toFixed(2), ...(chair && { chair: true as const }) },
       replay: thin(all.current.filter(f => f.t - first < 45_000), 5, 225),
     })
   }
@@ -65,11 +68,11 @@ export function Session({ item, onDone, onClose, play }: { item: Item; onDone: (
   return <section className="session" aria-label={item.name}>
     <div className="row between"><h1>{item.name}</h1><button className="link" onClick={() => { over.current = true; cam.close(); onClose() }}>{t('Go back', 'वापस जाएँ')}</button></div>
     <CameraTrouble eye={cam.eye} retry={() => void cam.open()} />
-    {cam.eye !== 'refused' && cam.eye !== 'failed' && (play ? <div className="stage recorded">{figure.length > 0 && <Figure once frames={figure} ms={125} hot={[item.move.main]} label={t('A recorded person doing the exercise, as a stick figure', 'रिकॉर्ड किया हुआ व्यक्ति, आकृति के रूप में')} />}<Tally n={n} of={item.target} /></div>
-      : <Stage cam={cam}>{cam.eye === 'on' && <Tally n={n} of={item.target} quiet={!started} />}<div className="coach"><Figure frames={item.figure} ms={125} hot={[item.move.main]} label={t('How the exercise goes', 'व्यायाम ऐसे करें')} /></div></Stage>)}
+    {cam.eye !== 'refused' && cam.eye !== 'failed' && (play ? <div className="stage recorded">{figure.length > 0 && <Figure once frames={figure} ms={125} hot={[item.move.main]} label={t('A recorded person doing the exercise, as a stick figure', 'रिकॉर्ड किया हुआ व्यक्ति, आकृति के रूप में')} />}<Tally n={n} of={`/ ${item.target}`} /></div>
+      : <Stage cam={cam}>{cam.eye === 'on' && <Tally n={n} of={chair ? t(`${left} s`, `${left} से`) : `/ ${item.target}`} quiet={!started} />}{!chair && <div className="coach"><Figure frames={item.figure} ms={125} hot={[item.move.main]} label={t('How the exercise goes', 'व्यायाम ऐसे करें')} /></div>}</Stage>)}
     <p className="cue plain" role="status">{cue}</p>
     <div className="row"><button className="btn pain" onClick={() => finish('pain')}>{t('Stop, it hurts', 'रुकें, दर्द है')}</button>
       <button className="btn primary big" onClick={() => finish('early')}>{t('Done', 'हो गया')}</button></div>
   </section>
 }
-const Tally = ({ n, of, quiet = false }: { n: number; of: number; quiet?: boolean }) => <p className="tally" data-quiet={quiet}><b>{n}</b><span>/ {of}</span></p>
+const Tally = ({ n, of, quiet = false }: { n: number; of: string; quiet?: boolean }) => <p className="tally" data-quiet={quiet}><b>{n}</b><span>{of}</span></p>

@@ -23,6 +23,7 @@ export function Demo() {
     const add = (ago: number, hour: number, n: number, stop: Result['stop'], target: number) => { const at = new Date(); at.setDate(at.getDate() - ago); at.setHours(hour, 10)
       sessions.push({ id: `${ago}-${hour}`, at: at.toISOString(), body: { name, n, target, day: today(at), stop, heights: Array(n).fill(0.82), seen: 1 }, replay: false }) }
     for (const [ago, a, b] of [[1, 7, 7], [2, 7, 3], [3, 7, 0], [5, 7, 7], [6, 7, 7], [8, 4, 0], [9, 7, 7]]) { add(ago, 8, a, a >= 7 ? 'done' : 'early', 7); if (b) add(ago, 18, b, b >= 7 ? 'done' : 'early', 7) }
+    { const at = new Date(); at.setDate(at.getDate() - 1); at.setHours(19, 0); sessions.push({ id: 'chair', at: at.toISOString(), body: { name: t('30-second chair test', '30 सेकंड कुर्सी जाँच'), n: 11, target: 9, day: today(at), stop: 'done', heights: [], seen: 1, chair: true }, replay: false }) }
     sessions.sort((a, b) => b.at.localeCompare(a.at))
     if (done) sessions.unshift({ id: 'now', at: new Date().toISOString(), body: done.result, replay: true })
     return { plan, sessions }

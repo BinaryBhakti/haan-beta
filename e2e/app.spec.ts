@@ -49,8 +49,9 @@ test('a plan, a parent who stops for pain, a family that sees it, and nothing gu
   await expect(phone.getByRole('status').getByText('I can’t see you.')).toBeVisible({ timeout: 25_000 }) // the test camera shows no person
   await phone.getByRole('button', { name: 'Stop, it hurts' }).click()
   await expect(phone.getByText('it is not an emergency alert')).toBeVisible()
-  await page.bringToFront(); await page.getByRole('button', { name: 'Check again' }).click()
-  await expect(page.getByText('stopped “Small squats” because it hurt')).toBeVisible()
+  await page.bringToFront()
+  // The phone sends in the background, so the family may have to look again.
+  await expect(async () => { await page.getByRole('button', { name: 'Check again' }).click(); await expect(page.getByText('stopped “Small squats” because it hurt')).toBeVisible({ timeout: 1500 }) }).toPass({ timeout: 15_000 })
   await expect(page.locator('.score')).toHaveText('0 / 10')
   // Only our own site and backend were ever contacted, and no request was big enough to hold video.
   const allowed = [new URL(baseURL!).host, ...(process.env.BACKEND_HOST ? [process.env.BACKEND_HOST] : [])]

@@ -4,7 +4,8 @@ import { locale, useLang, useT } from './lib/ui.tsx'
 
 export type Day = { done: number; pain: boolean }
 export const byDay = (s: Session[]) => s.reduce<Record<string, Day>>((all, x) => {
-  const d = (all[x.body.day] ??= { done: 0, pain: false }); if (x.body.stop === 'done') d.done++; if (x.body.stop === 'pain') d.pain = true
+  if (x.body.chair && x.body.stop !== 'pain') return all // the weekly test is not one of the day's exercises
+  const d = (all[x.body.day] ??= { done: 0, pain: false }); if (x.body.stop === 'done' && !x.body.chair) d.done++; if (x.body.stop === 'pain') d.pain = true
   return all
 }, {})
 /** The wall calendar. A tick when everything was done, how many when some was, a red ring for pain. */

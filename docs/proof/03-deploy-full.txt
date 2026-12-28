@@ -1,0 +1,17 @@
+$ aws amplifygen3 deploy -e preview      # 28 Dec 2026, Mumbai (ap-south-1), with database, account ID removed
+Deploying to App "haan-beta"
+→ Uploading files
+✓ Files uploaded in 0.4s
+
+DeploymentID z55ihdzio1 created in Environment preview!
+  Visit:    https://preview-gwb7--haan-beta.amplify.app
+  Monitor:  https://ap-south-1.console.aws.amazon.com/amplifygen3/apps/haan-beta/deployments/preview/z55ihdzio1
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 23s (0 applied, 1 skipped)
+  ✓ Built in 3.2s
+  ✓ Deployed in 1.9s
+  ✓ Deployment succeeded! (30s)
+✓ Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200
+✓ https://preview-gwb7--haan-beta.amplify.app answers 200
+The change reaches all visitors in about 5 to 10 seconds.

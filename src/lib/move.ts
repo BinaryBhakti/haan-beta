@@ -16,7 +16,7 @@ export const bones = Object.keys(BONES) as Bone[]
 export type Move = { rest: number[]; top: number[]; use: Bone[]; main: Bone; ms: number }
 
 const VISIBLE = 0.5
-const median = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1]
+export const median = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1]
 const quantile = (a: number[], q: number) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))]
 const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0)
 const sub = (a: number[], b: number[]) => a.map((x, i) => x - b[i])

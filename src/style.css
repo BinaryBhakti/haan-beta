@@ -50,3 +50,5 @@ audio { max-width: 100%; } summary { cursor: pointer; font-weight: 600; min-heig
   .hero, .family, .how ol { grid-template-columns: 1fr; } .hero { gap: 1.4rem; } .leaf .figure { height: 210px; } .leaf p b { font-size: 3.6rem; } .learned { grid-template-columns: 1fr; } .learned .figure { height: 220px; } .items li { grid-template-columns: 92px 1fr; }
   .stage { aspect-ratio: 3 / 4; } .session .row:last-child .btn { flex: 1; } .calendar td { height: 48px; }
 }
+.tally span { margin-inline-start: .15em; }
+.sheet ol { padding-inline-start: 1.3em; }

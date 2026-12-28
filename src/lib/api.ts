@@ -1,7 +1,7 @@
 import type { Item } from './plan.ts'
 
 export type Plan = { name: string; from: string; note: string; times: number; voice?: string; items: Item[] }
-export type Result = { name: string; n: number; target: number; day: string; stop: 'done' | 'early' | 'pain'; heights: number[]; seen: number }
+export type Result = { name: string; n: number; target: number; day: string; stop: 'done' | 'early' | 'pain'; heights: number[]; seen: number; chair?: true }
 export type Session = { id: string; at: string; body: Result; replay: boolean }
 export type Family = { plan: Plan; sessions: Session[] }
 
