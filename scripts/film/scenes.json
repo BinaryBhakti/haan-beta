@@ -1,0 +1,87 @@
+{
+ "fonts": [
+  [
+   "Khand",
+   700,
+   "node_modules/@fontsource/khand/files/khand-latin-700-normal.woff2"
+  ],
+  [
+   "Mukta",
+   400,
+   "node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff2"
+  ]
+ ],
+ "scenes": [
+  {
+   "secs": 7,
+   "show": "<h1>“Papa, did you do<br>your exercises?”</h1><h1><em>“Haan beta, kar li.”</em></h1><p>Yes dear, done.</p>",
+   "say": "“Papa, did you do your exercises?” “Haan beta, kar li.” Yes dear, done. But was it?"
+  },
+  {
+   "secs": 15,
+   "clip": "home",
+   "show": "<h1>Haan Beta</h1><p>So you both know what was really done.</p>",
+   "say": "This is Haan Beta, my entry for the AWS Amplify Your Ideas competition. After a fall or a bad knee, the physiotherapist gives exercises. At home, nobody knows which ones were really done."
+  },
+  {
+   "secs": 34,
+   "clip": "teach",
+   "person": true,
+   "show": "<h1>Show it<br><em>three times.</em></h1><p>No list of exercises. It learns the one you were given.</p>",
+   "say": "There is no list of exercises to choose from. You stand in front of the phone and show the movement, three times. It works out which part of the body moves, and how far. Nobody told it that this is standing up from a chair. Then it checks itself: can I count the three I just saw? If it can’t, it asks you to show it again."
+  },
+  {
+   "secs": 6,
+   "clip": "parent",
+   "show": "<h1>Papa opens<br><em>one link.</em></h1><p>No app. No account. One button.</p>",
+   "say": "Papa gets a private link. No app, no account. One big button."
+  },
+  {
+   "secs": 25,
+   "clip": "count",
+   "person": true,
+   "show": "<h1>It counts<br><em>out loud.</em></h1><p>In Hindi or English. The video never leaves the phone.</p>",
+   "say": "It counts out loud, in Hindi or English. When it can’t see you well, it says so, and it does not guess. The video never leaves the phone. The family gets the count, and a moving figure. And if something hurts, there is always a button to stop."
+  },
+  {
+   "secs": 15,
+   "clip": "line",
+   "small": "Movement recordings: Clemente et al. 2023, CC BY 4.0",
+   "show": "<h1>One person shows.<br><em>Another is counted.</em></h1><p>The line is what the counter sees. A dot is one counted.</p>",
+   "say": "This is what the counter sees. It learned from one person, and now it is counting somebody else, with a different body and a different speed. Each red dot is one counted."
+  },
+  {
+   "secs": 14,
+   "clip": "family",
+   "cuts": [
+    [
+     0,
+     5
+    ],
+    [
+     8.2,
+     13
+    ]
+   ],
+   "small": "A made-up family, from the demo",
+   "show": "<h1>Then you<br><em>really know.</em></h1><p>A tick is a full day. Half a circle is half.</p>",
+   "say": "And this is what I see. Today’s answer first, then the month. A tick is a full day, half a circle is half. A red dot means it hurt, so I call."
+  },
+  {
+   "secs": 19,
+   "small": "Within one of the true count, on published recordings: Clemente et al. 2023 and IntelliRehabDS, CC BY 4.0. Details and failures: docs/accuracy.md",
+   "show": "<h1>How often is it right?</h1><div class=n><div><b>90%</b><span>healthy people<br>845 of 936 sets</span></div><div><b>83%</b><span>rehabilitation patients<br>603 of 728 sets</span></div></div><p>Weak: small side steps. Not yet tested by a parent or a physiotherapist.</p>",
+   "say": "I tested it on published recordings of other people. For healthy people, 90 percent of sets were within one of the true count. For rehabilitation patients, 83 percent. Small side steps are its weak spot. And no parent or physiotherapist has tested it yet, so I won’t pretend they have."
+  },
+  {
+   "secs": 14,
+   "show": "<h1>Built on <em>AWS Amplify</em></h1><p>Site, API and Postgres database. One command to deploy.</p><p>Two separate links: Papa’s link can never read the history.</p><p>Free plan. Running cost so far: ₹0.</p>",
+   "say": "It runs on AWS Amplify: the site, the API and the Postgres database, deployed with one command, on the free plan. The two links are separate, so Papa’s link can never read the history."
+  },
+  {
+   "secs": 7,
+   "show": "<h1>“Haan beta, kar li.”</h1><h1><em>And this time, you both know.</em></h1><p>haan-beta.amplify.app</p>",
+   "say": "Haan Beta. The next time they say “kar li”, you both know."
+  }
+ ]
+}

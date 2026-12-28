@@ -4,7 +4,9 @@
 
 Show any exercise to the camera three times. The app works out which part of the body moves and how, and your parent's phone can then count it, aloud, in Hindi or English. You see what was really done on a wall calendar. No app to install, no account, and the video never leaves the phone.
 
-**Try it without a camera:** open the site and press "See the demo". It learns from one recorded person and counts another, live in your browser.
+![Home page, counting, and the family calendar](docs/img/screens.png)
+
+**Try it without a camera:** open https://haan-beta.amplify.app and press "See the demo". It learns from one recorded person and counts another, live in your browser.
 
 ## What is unusual
 
@@ -18,7 +20,7 @@ Node 24, Docker and the AWS CLI.
 npm install
 aws amplifygen3 local run   # database, API and site on this computer
 npm test                    # learning, counting, and who may see what
-npx playwright test         # the whole app in Chrome
+npx playwright test         # the whole app in Chrome and Safari's engine
 ```
 
 Deploy: `aws amplifygen3 deploy -e preview`. How everything fits together: open [docs/architecture.html](docs/architecture.html).
@@ -29,4 +31,6 @@ It counts; it does not judge whether an exercise is safe or right for someone. U
 
 ## Licences
 
-Code: MIT. Body tracking: MediaPipe Pose Landmarker (Apache 2.0). Fonts: Khand and Mukta (OFL 1.1). Test, starter and demo recordings: Clemente et al. 2023, CC BY 4.0, https://zenodo.org/records/10408307 (thinned and rounded).
+Code: MIT. Body tracking: MediaPipe Pose Landmarker (Apache 2.0). Fonts: Khand and Mukta (OFL 1.1). Test, starter and demo recordings: Clemente et al. 2023, CC BY 4.0, https://zenodo.org/records/10408307 (thinned and rounded). Film: person on camera from Junkes-Cunha et al. 2014, CC BY 2.0, doi 10.1186/1475-925X-13-98 (the clip itself is not in this repo).
+
+Built for the AWS Amplify Your Ideas competition with the AWS Amplify skill from the AWS Agent Toolkit: [docs/proof](docs/proof).
