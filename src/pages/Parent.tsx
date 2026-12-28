@@ -6,7 +6,7 @@ import { forget, read, remember, write } from '../lib/keep.ts'
 import { today } from '../lib/plan.ts'
 import { api, Problem, useErrorText, useLang, useT } from '../lib/ui.tsx'
 import { say } from '../lib/voice.ts'
-import { DateLine, Leaf, Stamp, Title } from '../Parts.tsx'
+import { DateLine, Leaf, Stamp, Title, Opening } from '../Parts.tsx'
 import { Session, type Done } from '../Session.tsx'
 import { Play } from './Plan.tsx'
 
@@ -35,7 +35,7 @@ export function Parent({ token }: { token: string }) {
   // The tracker is 9 MB, so it starts downloading while the person is still reading.
   useEffect(() => { if (plan) void import('../lib/pose.ts').then(m => m.warm(), () => {}) }, [!plan])
   if (failed) return <Problem text={errorText(failed)} retry={load} />
-  if (!plan) return <p role="status">{t('Opening…', 'खुल रहा है…')}</p>
+  if (!plan) return <Opening />
   const from = plan.from || t('Your family', 'आपका परिवार')
   if (!agreed) return <div className="stack narrow parent"><Title>{t(`Namaste, ${plan.name}`, `नमस्ते, ${plan.name}`)}</Title><p className="lead">{t(`${from} made this for you. The phone counts your exercises, so you don’t have to.`, `${from} ने यह आपके लिए बनाया है। गिनती फ़ोन करेगा, आपको नहीं करनी।`)}</p>
     <div className="sheet"><h2>{t('What they will see', 'वे क्या देखेंगे')}</h2><ul className="plain"><li>{t('Which day you exercised, and how many you did', 'किस दिन व्यायाम किया और कितनी बार')}</li><li>{t('A drawn figure of the movement', 'हरकत की एक आकृति')}</li><li>{t('If you pressed “Stop, it hurts”', 'अगर आपने "रुकें, दर्द है" दबाया')}</li></ul>

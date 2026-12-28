@@ -5,7 +5,7 @@ import { read, write } from '../lib/keep.ts'
 import type { Item } from '../lib/plan.ts'
 import { api, Problem, useErrorText, useT } from '../lib/ui.tsx'
 import { recordVoice } from '../lib/voice.ts'
-import { Count, Steps, Title } from '../Parts.tsx'
+import { Count, Steps, Title, Opening } from '../Parts.tsx'
 import { Teach } from '../Teach.tsx'
 import starters from '../starters.json'
 
@@ -18,7 +18,7 @@ export function Plan({ token }: { token?: string }) {
   useEffect(load, [token])
   useEffect(() => { if (!token && plan && (plan.items.length || plan.name)) write(DRAFT, plan) }, [plan, token])
   if (failed) return <Problem text={errorText(failed)} retry={load} />
-  if (!plan) return <p role="status">{t('Opening…', 'खुल रहा है…')}</p>
+  if (!plan) return <Opening />
   const set = (p: Partial<PlanType>) => setPlan({ ...plan, ...p })
   const add = (i: Item) => setPlan(p => ({ ...p!, items: [...p!.items, i] }))
   const go = (n: number) => { setStep(n); setError(''); scrollTo(0, 0) }

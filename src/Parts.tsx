@@ -36,3 +36,5 @@ export function useCover() {
     return () => { document.documentElement.classList.remove('covered'); if (top) top.inert = false }
   }, [])
 }
+/** The free database sleeps when nobody uses it, so the first visit can take several seconds. After four, say so. */
+export function Opening() { const t = useT(); return <div role="status"><p>{t('Opening…', 'खुल रहा है…')}</p><p className="late">{t('The server was asleep. It is waking up, a few seconds more.', 'सर्वर सो रहा था। जाग रहा है, कुछ सेकंड और।')}</p></div> }

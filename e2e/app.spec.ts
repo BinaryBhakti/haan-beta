@@ -125,3 +125,14 @@ test('calendar: a day opens its own results, and earlier months can be seen', as
   const month = page.locator('.calendar figcaption span'), before = await month.textContent()
   await page.getByRole('button', { name: 'Earlier month' }).click(); await expect(month).not.toHaveText(before!)
 })
+
+test('a slow server says why, and a dead one offers another try', async ({ page }) => {
+  let answer = (_: 'dead') => {}
+  await page.route('**/rest/rpc/get_plan', async r => { await new Promise<string>(done => { answer = done }); await r.abort() })
+  await page.goto('/#/p/' + 'a'.repeat(64))
+  await expect(page.getByText('Opening…')).toBeVisible()
+  await expect(page.getByText('It is waking up')).toBeHidden()
+  await expect(page.getByText('It is waking up')).toBeVisible({ timeout: 8000 })
+  answer('dead')
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+})

@@ -64,7 +64,7 @@ export function Figure({ frames, ms = 160, hot = [], label, once = false }: { fr
     draw(); return () => cancelAnimationFrame(id)
   }, [poses, ms, once, limbs])
   const limb = (l: (typeof limbs)[number]) => <g key={l.bone} data-limb={l.far ? 'far' : 'near'} className={hot.includes(l.bone) ? 'hot' : ''}><line className="edge" strokeWidth={l.w + 3} /><line strokeWidth={l.w} /></g>
-  return <svg ref={svg} className="figure" viewBox={box.view} role="img" aria-label={label}>
+  return <svg ref={svg} className="figure" viewBox={box.view} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
     <ellipse className="ground" cx={box.x} cy="4" rx={box.r} ry="5" />
     {limbs.filter(l => l.far).map(limb)}<line className="neck" strokeWidth="8" /><polygon strokeWidth="11" /><circle r="11.5" />{limbs.filter(l => !l.far).map(limb)}
     {path && <path d={path} />}

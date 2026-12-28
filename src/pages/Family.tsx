@@ -6,7 +6,7 @@ import { forget, remember } from '../lib/keep.ts'
 import { today } from '../lib/plan.ts'
 import { sharePage } from '../lib/share.ts'
 import { api, locale, Problem, useErrorText, useLang, useT } from '../lib/ui.tsx'
-import { Title } from '../Parts.tsx'
+import { Title, Opening } from '../Parts.tsx'
 
 export function Family({ token }: { token: string }) {
   const t = useT(), errorText = useErrorText(), [data, setData] = useState<Data>(), [failed, setFailed] = useState<unknown>(), [link, setLink] = useState(''), [asking, setAsking] = useState(false), [gone, setGone] = useState(false), [error, setError] = useState('')
@@ -18,7 +18,7 @@ export function Family({ token }: { token: string }) {
   }, [load, token])
   if (gone) return <div className="sheet narrow stack"><Title>{t('Deleted', 'मिटा दिया')}</Title><p>{t('The plan, its history and both links are gone.', 'योजना, उसका रिकॉर्ड और दोनों लिंक मिट गए।')}</p><a className="btn" href="#/">{t('Go to the start', 'शुरू पर जाएँ')}</a></div>
   if (failed && !data) return <Problem text={errorText(failed)} retry={load} />
-  if (!data) return <p role="status">{t('Opening…', 'खुल रहा है…')}</p>
+  if (!data) return <Opening />
   return <Report data={data} replay={id => api.getReplay(token, id)} reload={load} first={!data.sessions.length && <Share link={link} name={data.plan.name} first />}>
     {data.sessions.length > 0 && <Share link={link} name={data.plan.name} first={false} />}
     <section className="sheet stack"><h2>{t('Your private page', 'आपका निजी पेज')}</h2><p>{t('This device remembers it: open Haan Beta and it is there. To see it on another device, save this link. Anyone who has it can see the history.', 'यह फ़ोन इसे याद रखता है: हाँ बेटा खोलें, यह वहीं मिलेगा। दूसरे फ़ोन पर देखने के लिए यह लिंक सेव करें। जिसके पास यह लिंक है वह रिकॉर्ड देख सकता है।')}</p>

@@ -96,3 +96,5 @@ summary { cursor: pointer; font-weight: 600; min-height: 48px; padding: .6rem 0;
 @media (orientation: landscape) and (max-height: 520px) { .line { width: 34%; right: auto; } .line figcaption { display: none; } .stage.recorded { padding-bottom: 1rem; } }
 @media (max-width: 600px) and (orientation: portrait) { .stage.recorded .figure { width: 62%; } .after .date span { max-width: 6.2rem; line-height: 1.15; } }
 @media (orientation: landscape) and (max-height: 520px) { .session .acts .btn { flex: 0 0 auto; } }
+.late { animation: late 0s 4s both; } @keyframes late { from { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .late { animation-delay: 4s !important; } }
