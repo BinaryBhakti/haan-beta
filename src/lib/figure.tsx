@@ -22,24 +22,36 @@ function flat(f: number[]): XY[] {
   return at.map(p => p && [p[0], p[1] - floor])
 }
 
+/** How thick each part of the body is drawn, in centimetres. */
+const THICK: Record<string, number> = { UpperArm: 9, Forearm: 7.5, Thigh: 14, Shin: 10.5, Foot: 7 }
+const LIMBS = LINES.filter(([, , b]) => b !== 'back').map(([i, j, bone]) => ({ i, j, bone, w: THICK[bone.replace(/left|right/, '')] }))
+const SIDE = { left: [1, 3, 7, 9], right: [2, 4, 8, 10] }
+/** A person with a solid body: the side further from the viewer is paler, and a dotted line shows the path of the part to move. */
 export function Figure({ frames, ms = 160, hot = [], label, once = false }: { frames: number[][]; ms?: number; hot?: Bone[]; label: string; once?: boolean }) {
   const poses = useMemo(() => frames.map(flat), [frames]), svg = useRef<SVGSVGElement>(null)
   const box = useMemo(() => {
-    const all = poses.flat().filter(p => p !== null), xs = all.map(p => p[0]), top = Math.min(...all.map(p => p[1]))
-    const l = Math.min(...xs) - 14, r = Math.max(...xs) + 14
-    return all.length ? `${l} ${top - 32} ${r - l} ${-top + 40}` : '0 0 100 100'
+    const all = poses.flat().filter(p => p !== null), xs = all.map(p => p[0]), top = Math.min(...all.map(p => p[1])), l = Math.min(...xs) - 18, r = Math.max(...xs) + 18, feet = poses.flatMap(p => [p[11], p[12]].flatMap(q => (q ? [q[0]] : [])))
+    return all.length ? { view: `${l} ${top - 36} ${r - l} ${-top + 48}`, x: feet.reduce((q, x) => q + x, 0) / (feet.length || 1) || (l + r) / 2, r: Math.min(40, (r - l) / 2 - 4) } : { view: '0 0 100 100', x: 50, r: 0 }
   }, [poses])
+  const limbs = useMemo(() => {
+    const depth = (at: number[]) => frames.reduce((s, f) => s + at.reduce((q, k) => q + (f[k * 3] === HIDDEN ? 0 : f[k * 3 + 2] * 0.94 - f[k * 3] * 0.34), 0), 0)
+    const far = depth(SIDE.left) > depth(SIDE.right) ? 'left' : 'right'
+    return LIMBS.map(l => ({ ...l, far: l.bone.startsWith(far) })).sort((a, b) => +b.far - +a.far)
+  }, [frames])
+  const path = useMemo(() => {
+    const l = once || hot.length !== 1 || poses.length > 45 ? undefined : LIMBS.find(q => q.bone === hot[0]), at = l ? poses.flatMap(p => (p[l.j] ? [p[l.j]!] : [])) : []
+    return at.length > 3 ? `M${at.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}` : ''
+  }, [poses, hot[0], once])
   useEffect(() => {
     if (!svg.current || !poses.length) return
-    const lines = [...svg.current.querySelectorAll('line')], head = svg.current.querySelector('circle')!
+    const parts = [...svg.current.querySelectorAll('g[data-limb]')].map(g => [...g.children]), body = svg.current.querySelector('polygon')!, head = svg.current.querySelector('circle')!, neck = svg.current.querySelector('line.neck')!
+    const place = (e: Element, a: number[], b: number[]) => { e.setAttribute('x1', `${a[0]}`); e.setAttribute('y1', `${a[1]}`); e.setAttribute('x2', `${b[0]}`); e.setAttribute('y2', `${b[1]}`) }
     const set = (k: number) => {
       const a = poses[Math.floor(k) % poses.length], b = poses[(Math.floor(k) + 1) % poses.length], m = k % 1
       const p = a.map((q, i): XY => (q && b[i] ? [q[0] + (b[i]![0] - q[0]) * m, q[1] + (b[i]![1] - q[1]) * m] : q))
-      LINES.forEach(([i, j], n) => {
-        const u = p[i], v = p[j]; lines[n].style.display = u && v ? '' : 'none'
-        if (u && v) { lines[n].setAttribute('x1', `${u[0]}`); lines[n].setAttribute('y1', `${u[1]}`); lines[n].setAttribute('x2', `${v[0]}`); lines[n].setAttribute('y2', `${v[1]}`) }
-      })
-      if (p[1] && p[2]) { const x = (p[1][0] + p[2][0]) / 2, y = Math.min(p[1][1], p[2][1]) - 20; head.setAttribute('cx', `${p[0] ? (x + p[0][0]) / 2 : x}`); head.setAttribute('cy', `${y}`) }
+      limbs.forEach(({ i, j }, n) => { const u = p[i], v = p[j]; for (const e of parts[n]) { (e as SVGElement).style.display = u && v ? '' : 'none'; if (u && v) place(e, u, v) } })
+      const trunk = [p[1], p[2], p[8], p[7]].filter(q => q !== null); body.setAttribute('points', trunk.map(q => q.join()).join(' '))
+      if (p[1] && p[2]) { const mid = [(p[1][0] + p[2][0]) / 2, (p[1][1] + p[2][1]) / 2], x = p[0] ? (mid[0] + p[0][0]) / 2 : mid[0], y = Math.min(p[1][1], p[2][1]) - 22; head.setAttribute('cx', `${x}`); head.setAttribute('cy', `${y}`); place(neck, mid, [x, y]) }
     }
     // People who ask for less motion get slow still pictures of the movement instead of an animation.
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(); let id = 0
@@ -50,9 +62,12 @@ export function Figure({ frames, ms = 160, hot = [], label, once = false }: { fr
       id = requestAnimationFrame(draw)
     }
     draw(); return () => cancelAnimationFrame(id)
-  }, [poses, ms, once])
-  return <svg ref={svg} className="figure" viewBox={box} role="img" aria-label={label}>
-    {LINES.map(([, , b], i) => <line key={i} className={hot.includes(b) ? 'hot' : ''} />)}<circle r="11" />
+  }, [poses, ms, once, limbs])
+  const limb = (l: (typeof limbs)[number]) => <g key={l.bone} data-limb={l.far ? 'far' : 'near'} className={hot.includes(l.bone) ? 'hot' : ''}><line className="edge" strokeWidth={l.w + 3} /><line strokeWidth={l.w} /></g>
+  return <svg ref={svg} className="figure" viewBox={box.view} role="img" aria-label={label}>
+    <ellipse className="ground" cx={box.x} cy="4" rx={box.r} ry="5" />
+    {limbs.filter(l => l.far).map(limb)}<line className="neck" strokeWidth="8" /><polygon strokeWidth="11" /><circle r="11.5" />{limbs.filter(l => !l.far).map(limb)}
+    {path && <path d={path} />}
   </svg>
 }
 /** Stored rows of time and packed points, back to moments the counter can read. */

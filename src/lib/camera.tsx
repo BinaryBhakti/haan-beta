@@ -46,10 +46,11 @@ function paint(c: HTMLCanvasElement | null, v: HTMLVideoElement, dots: Dot[]) {
 }
 
 export function Stage({ cam, children }: { cam: ReturnType<typeof useCamera>; children?: React.ReactNode }) {
-  const t = useT()
+  const t = useT(), [share, setShare] = useState(0)
+  useEffect(() => { let off = () => {}, gone = false; void import('./pose.ts').then(m => { if (!gone) off = m.onLoading(setShare) }, () => {}); return () => { gone = true; off() } }, [])
   return <div className="stage" data-eye={cam.eye}>
     <video ref={cam.video} muted playsInline aria-label={t('You, as the camera sees you', 'आप, जैसा कैमरा देखता है')} /><canvas ref={cam.canvas} aria-hidden="true" />
-    {cam.eye === 'loading' && <p className="veil" role="status">{t('Opening the camera. The first time takes a little longer.', 'कैमरा खुल रहा है। पहली बार थोड़ा समय लगता है।')}</p>}
+    {cam.eye === 'loading' && <p className="veil" role="status">{t('Opening the camera. The first time takes a little longer.', 'कैमरा खुल रहा है। पहली बार थोड़ा समय लगता है।')}{share > 0 && share < 1 && <progress value={share} aria-label={t('Loading', 'लोड हो रहा है')} />}</p>}
     {children}
   </div>
 }
