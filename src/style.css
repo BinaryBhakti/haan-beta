@@ -91,3 +91,8 @@ summary { cursor: pointer; font-weight: 600; min-height: 48px; padding: .6rem 0;
 .stepper, .acts, .count { flex-wrap: wrap; } .stepper li { flex: 1 1 auto; } .acts .btn { flex: 1 1 8rem; } .acts .primary { flex: 2 1 10rem; } .proof dl > div, .proof h2 { min-width: 0; max-width: 100%; } .proof dt { overflow-wrap: anywhere; min-width: 0; } .proof > * { min-width: 0; } .items .stack { min-width: 0; } .items .count > label { min-width: 0; }
 @media (max-width: 460px) { .items li { grid-template-columns: min(84px, 22%) minmax(0, 1fr); } .session .acts .btn { flex: 1 1 0; } }
 .starters { grid-auto-rows: 1fr; } .starters li { min-width: 0; } .starters span { overflow-wrap: anywhere; }
+.line { position: absolute; left: .9rem; bottom: .9rem; width: min(38%, 380px); } .line svg { width: 100%; display: block; } .line line { stroke: #1a214038; stroke-dasharray: 3 4; } .line polyline { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linejoin: round; } .line path { stroke: var(--red); stroke-width: 8; stroke-linecap: round; } .line figcaption { font-size: 1rem; line-height: 1.3; color: var(--soft); }
+@media (max-width: 860px) { .line { width: auto; right: .9rem; } .stage.recorded { padding-bottom: 11.5rem; } }
+@media (orientation: landscape) and (max-height: 520px) { .line { width: 34%; right: auto; } .line figcaption { display: none; } .stage.recorded { padding-bottom: 1rem; } }
+@media (max-width: 600px) and (orientation: portrait) { .stage.recorded .figure { width: 62%; } .after .date span { max-width: 6.2rem; line-height: 1.15; } }
+@media (orientation: landscape) and (max-height: 520px) { .session .acts .btn { flex: 0 0 auto; } }
