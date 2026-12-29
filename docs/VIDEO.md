@@ -1,13 +1,10 @@
 # Video: 2:36, limit 3:00
 
-The picture is finished: `recordings/film/haan-beta.mp4`. It only needs your voice.
+Finished: `recordings/film/haan-beta.mp4`, with subtitles in `recordings/film/haan-beta.srt`.
 
-## Record your voice
+The voices are computer-generated with Kokoro-82M (Apache 2.0, commercial use allowed). Make them again with `python scripts/film/voice.py <model folder>`, then `node scripts/film/cut.mjs`. To use your own voice instead, delete `recordings/film/voice/`, put `1.m4a` to `10.m4a` there, and run only the second command. Number 2 must keep the words "AWS Amplify Your Ideas competition": the rules require them to be spoken.
 
-1. Use your phone's voice recorder in a quiet room, phone about 20 cm away. No music.
-2. Make **one recording per number below**. Read it the way you would tell a friend. Your own words are fine, Hindi words too.
-3. **Number 2 must keep the words "AWS Amplify Your Ideas competition".** The rules require it to be spoken.
-4. Put the files in `recordings/film/voice/` as `1.m4a` to `10.m4a`, then `node scripts/film/cut.mjs`. If you talk longer than a scene, the scene waits for you. It warns if the video gets near 3 minutes.
+## Script
 
 ### 1. (7 seconds, starts 0:00)
 
@@ -68,6 +65,7 @@ Code: https://github.com/BinaryBhakti/haan-beta
 Person on camera: Junkes-Cunha M, Cardozo G, Boos C, de Azevedo F (2014), BioMedical Engineering OnLine, doi 10.1186/1475-925X-13-98, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), cropped and enlarged.
 Movement recordings: Clemente et al. 2023, https://zenodo.org/records/10408307, CC BY 4.0.
 Accuracy test also uses IntelliRehabDS, https://zenodo.org/records/4610859, CC BY 4.0.
+Voices: computer-generated with Kokoro-82M, Apache 2.0.
 ```
 
 ## Record the screens again (after a design change)

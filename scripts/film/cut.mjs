@@ -29,5 +29,7 @@ writeFileSync(dir + 'parts/all.txt', S.scenes.map((_, i) => `file '${i + 1}.mp4'
 await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-i', dir + 'parts/all.txt', '-c', 'copy', '-movflags', '+faststart', dir + 'haan-beta.mp4'])
 // Captions: each scene's words, shared over its time by length.
 const at = t => new Date(t * 1000).toISOString().slice(11, 23).replace('.', ','); let t = 0, n = 0, srt = ''
-for (const s of S.scenes) { const lines = s.say.match(/[^.?!:]+[.?!:]+["”]?\s*/g) ?? [s.say], all = s.say.length, room = s.len - 0.6; let u = t + 0.3; for (const l of lines) { const d = room * l.length / all; srt += `${++n}\n${at(u)} --> ${at(u + d)}\n${l.trim()}\n\n`; u += d } t += s.len }
+const spoken = existsSync(dir + 'voice/times.json') && JSON.parse(readFileSync(dir + 'voice/times.json', 'utf8')) // written by voice.py
+for (const [i, s] of S.scenes.entries()) { if (spoken) { for (const [a, z, l] of spoken[i]) srt += `${++n}\n${at(t + a + 0.3)} --> ${at(t + z + 0.5)}\n${l}\n\n`; t += s.len; continue }
+  const lines = s.say.match(/[^.?!:]+[.?!:]+["”]?\s*/g) ?? [s.say], all = s.say.length, room = s.len - 0.6; let u = t + 0.3; for (const l of lines) { const d = room * l.length / all; srt += `${++n}\n${at(u)} --> ${at(u + d)}\n${l.trim()}\n\n`; u += d } t += s.len }
 writeFileSync(dir + 'haan-beta.srt', srt); console.log('length', t.toFixed(1), 's; voice for', S.scenes.filter(s => s.voice).length, 'of', S.scenes.length, 'scenes'); if (t >= 175) console.log('TOO LONG: the limit is 3 minutes')

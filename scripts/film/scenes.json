@@ -81,7 +81,8 @@
   {
    "secs": 7,
    "show": "<h1>“Haan beta, kar li.”</h1><h1><em>And this time, you both know.</em></h1><p>haan-beta.amplify.app</p>",
-   "say": "Haan Beta. The next time they say “kar li”, you both know."
+   "say": "Haan Beta. The next time they say “kar li”, you both know.",
+   "small": "Voices: Kokoro-82M, computer-generated"
   }
  ]
 }
