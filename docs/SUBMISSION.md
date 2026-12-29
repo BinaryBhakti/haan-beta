@@ -15,9 +15,9 @@ Deadline: **16 Jan 2027, 1:29 PM IST** (15 Jan, 11:59 PM PT). Target: 13 Jan. Ch
 | Secrets in the code history | Clean | Every version of every file searched just before publishing, 28 Dec 2026 |
 | Video under 3 minutes, competition spoken, tag first in description, no other brands or music | Done | `recordings/film/haan-beta.mp4`, 2:36, computer-generated voice; listen once before uploading |
 | Video on YouTube, Vimeo, Facebook or Youku, public | **You** | Text ready in `docs/VIDEO.md` |
-| Article on Builder Center, 500+ words, points a to g | Draft ready, **you publish** | `docs/ARTICLE.md` |
+| Article on Builder Center, 500+ words, points a to g | Saved as a draft project | Needs the video link, then Publish |
 | Category tag | **You** | `#social-good`, exactly one category |
-| Joined the hackathon | **You** | Press "Join" on the hackathon page |
+| Joined the hackathon | Done | 30 Dec 2026 |
 | Live until winners are announced (week of 22 Feb) | Running | Daily check `.github/workflows/health.yml` also keeps the free database awake |
 
 If chosen as a finalist: one week for changes, starting around 1 February. Do not take the site down.

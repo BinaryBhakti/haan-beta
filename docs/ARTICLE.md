@@ -1,12 +1,8 @@
 # "Haan beta, kar li": teaching a phone to count any exercise by showing it three times
 
-> Draft. Two places in **[brackets]** need you. Do not publish with brackets left in. Category tag: `#social-good`. Also add `#aws-amplify`.
-
 "Papa, did you do your exercises?"
 
 "Haan beta, kar li." Yes dear, done.
-
-**[Optional: two true sentences about someone in your own family. If there is nothing true to say, delete this line.]**
 
 Every family with an older parent knows this conversation. After a fall, a knee problem or a surgery, the physiotherapist gives a few exercises to do at home. Then everyone goes back to their own city, and all that is left is the question and the answer.
 
@@ -16,6 +12,8 @@ I built **Haan Beta** for that gap. You show an exercise to your phone's camera 
 - **Code:** https://github.com/BinaryBhakti/haan-beta
 - **Video:** **[YouTube link]**
 - **Category:** Social Good
+
+![Home page, counting, and the family calendar](https://raw.githubusercontent.com/BinaryBhakti/haan-beta/main/docs/img/screens.png)
 
 ## Why it matters
 
@@ -58,7 +56,7 @@ Small side steps are weak, and it confuses close relatives, such as an arm raise
 
 ## How AWS Amplify helped
 
-I installed the AWS Amplify skill from the AWS Agent Toolkit and built with it from the first migration to production. The site, the API and a Postgres database live in one project. `aws amplifygen3 local run` gives me all of it on my laptop, and `aws amplifygen3 deploy` puts it online, first to a preview address and then to production, in about half a minute.
+I installed the AWS Amplify skill from the AWS Agent Toolkit and built with it from the first migration to production. The install and deploy logs are [in the repo](https://github.com/BinaryBhakti/haan-beta/tree/main/docs/proof). The site, the API and a Postgres database live in one project. `aws amplifygen3 local run` gives me all of it on my laptop, and `aws amplifygen3 deploy` puts it online, first to a preview address and then to production, in about half a minute.
 
 There are no accounts. Each plan has two secret links, and the database stores only their fingerprints. The tables cannot be reached at all; everything goes through a few small Postgres functions that check which link you hold. Papa's link can add results, and delete them, but can never read the history.
 
