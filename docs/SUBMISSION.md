@@ -1,5 +1,7 @@
 # Submission checklist
 
+**Submitted on 30 Dec 2026:** https://builder.aws.com/project/3OABs90ZKgRhtANiwgAcb9MvYGM (it can still be edited there)
+
 Deadline: **16 Jan 2027, 1:29 PM IST** (15 Jan, 11:59 PM PT). Target: 13 Jan. Checked against the official terms (last updated 9 Dec 2026) on 28 Dec 2026.
 
 | Requirement | Status | Evidence or next step |
@@ -13,10 +15,10 @@ Deadline: **16 Jan 2027, 1:29 PM IST** (15 Jan, 11:59 PM PT). Target: 13 Jan. Ch
 | Checked on a real phone | **You** | Teach two exercises, do each 10 times, compare the counts |
 | Public GitHub repo, README, OSI licence | Done | https://github.com/BinaryBhakti/haan-beta, MIT |
 | Secrets in the code history | Clean | Every version of every file searched just before publishing, 28 Dec 2026 |
-| Video under 3 minutes, competition spoken, tag first in description, no other brands or music | Done | `recordings/film/haan-beta.mp4`, 2:36, computer-generated voice; listen once before uploading |
-| Video on YouTube, Vimeo, Facebook or Youku, public | **You** | Text ready in `docs/VIDEO.md` |
-| Article on Builder Center, 500+ words, points a to g | Saved as a draft project | Needs the video link, then Publish |
-| Category tag | **You** | `#social-good`, exactly one category |
+| Video under 3 minutes, competition spoken, tag first in description, no other brands or music | Done | `recordings/film/haan-beta.mp4`, 2:36, computer-generated voice |
+| Video on YouTube, Vimeo, Facebook or Youku, public | Done | https://youtu.be/77yiVfxbnt4, with English subtitles and YouTube's AI-use label for the voice |
+| Article on Builder Center, 500+ words, points a to g | Done | Published 30 Dec 2026 |
+| Category tag | Done | `#social-good`, exactly one category |
 | Joined the hackathon | Done | 30 Dec 2026 |
 | Live until winners are announced (week of 22 Feb) | Running | Daily check `.github/workflows/health.yml` also keeps the free database awake |
 

@@ -8,6 +8,8 @@ Show any exercise to the camera three times. The app works out which part of the
 
 **Try it without a camera:** open https://haan-beta.amplify.app and press "See the demo". It learns from one recorded person and counts another, live in your browser.
 
+**Watch (2:36):** https://youtu.be/77yiVfxbnt4 · **Read the story:** https://builder.aws.com/project/3OABs90ZKgRhtANiwgAcb9MvYGM
+
 ## What is unusual
 
 There is no list of supported exercises. `src/lib/move.ts` (about 200 lines, no training) turns body points into bone directions, finds the movement that was repeated, checks that it can count its own lesson, and then counts other people from their own starting position. Tested on published recordings of people and rehabilitation patients: **[docs/accuracy.md](docs/accuracy.md)**, including where it fails.

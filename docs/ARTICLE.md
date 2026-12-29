@@ -10,7 +10,7 @@ I built **Haan Beta** for that gap. You show an exercise to your phone's camera 
 
 - **Live app:** https://haan-beta.amplify.app (the demo needs no camera and no account)
 - **Code:** https://github.com/BinaryBhakti/haan-beta
-- **Video:** **[YouTube link]**
+- **Video:** https://youtu.be/77yiVfxbnt4
 - **Category:** Social Good
 
 ![Home page, counting, and the family calendar](https://raw.githubusercontent.com/BinaryBhakti/haan-beta/main/docs/img/screens.png)
